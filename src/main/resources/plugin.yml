@@ -1,0 +1,28 @@
+name: Tester
+version: 1.0.0
+main: com.example.tester.TesterPlugin
+api-version: '1.21'
+commands:
+  npcspawn:
+    description: Spawn a fake NPC player
+    usage: /npcspawn [name]
+    permission: tester.admin
+  cmdnpc:
+    description: Run commands as an NPC
+    usage: /cmdnpc [npc|off]
+    permission: tester.admin
+  mnpc:
+    description: Make an NPC send a chat message
+    usage: /mnpc <npc> <message>
+    permission: tester.admin
+  snpc:
+    description: Set an NPC skin through SkinsRestorer
+    usage: /snpc <npc> <skin player name>
+    permission: tester.admin
+  removenpc:
+    description: Remove one NPC or all NPCs
+    usage: /removenpc <npc|all>
+    permission: tester.admin
+permissions:
+  tester.admin:
+    default: op
