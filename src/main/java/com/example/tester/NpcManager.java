@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +20,7 @@ import org.bukkit.entity.Player;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -88,6 +90,16 @@ public final class NpcManager {
         server.getPlayerList().placeNewPlayer(connection, handle,
                 CommonListenerCookie.createInitial(profile, false));
 
+        // Force the tab-list entry to be sent to every online player
+        server.getPlayerList().broadcastAll(new ClientboundPlayerInfoUpdatePacket(
+                EnumSet.of(
+                        ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER,
+                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LISTED,
+                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE,
+                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_LATENCY,
+                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME),
+                List.of(handle)));
+
         Player npc = handle.getBukkitEntity();
         npc.teleport(loc);
         byName.put(key(name), npc);
@@ -97,12 +109,16 @@ public final class NpcManager {
     public boolean remove(String name) {
         Player npc = get(name);
         if (npc == null) return false;
-        UUID id = npc.getUniqueId();
         ServerPlayer handle = ((CraftPlayer) npc).getHandle();
         ((CraftServer) Bukkit.getServer()).getServer().getPlayerList().remove(handle);
-        ids.remove(id);
-        byName.remove(key(npc.getName()));
+        forget(npc);
         return true;
+    }
+
+    // Clears our records of an NPC without touching the server player list
+    public void forget(Player p) {
+        ids.remove(p.getUniqueId());
+        byName.remove(key(p.getName()));
     }
 
     public void removeAll() {
@@ -160,4 +176,4 @@ public final class NpcManager {
         Block head = feet.clone().add(0, 1, 0).getBlock();
         return ground.isSolid() && !body.isSolid() && !head.isSolid();
     }
-  }
+}
