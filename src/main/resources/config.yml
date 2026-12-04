@@ -1,0 +1,7 @@
+# Prefix added to random NPC names (16 characters max in total)
+name-prefix: "Bot_"
+random-name-length: 8
+walk:
+  interval-minutes: 3
+  steps: 8
+  step-delay-ticks: 10
