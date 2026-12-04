@@ -29,10 +29,12 @@ public final class NpcListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
+        Player p = e.getPlayer();
+        if (!plugin.npcs().isNpc(p)) return;
         // NPC leaving should not produce a quit message
-        if (plugin.npcs().isNpc(e.getPlayer())) {
-            e.quitMessage(null);
-        }
+        e.quitMessage(null);
+        plugin.getLogger().info("NPC left the server: " + p.getName());
+        plugin.npcs().forget(p);
     }
 
     @EventHandler
